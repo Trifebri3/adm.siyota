@@ -115,12 +115,31 @@ class PdfCompressionService
 
     /**
      * Mendeteksi binary Ghostscript yang tersedia di server (Linux/Windows).
+     * Aman pada shared hosting yang menonaktifkan exec()/shell_exec().
      */
     private function findGhostscriptBinary(): ?string
     {
+        // Jika exec() dinonaktifkan di php.ini (shared hosting), langsung skip Ghostscript & pakai Pure PHP Tier 2
+        if (!function_exists('exec')) {
+            return null;
+        }
+
         $configured = env('GHOSTSCRIPT_PATH');
-        if (!empty($configured) && is_executable($configured)) {
+        if (!empty($configured) && @is_executable($configured)) {
             return $configured;
+        }
+
+        // Cek path standar Linux tanpa perlu shell_exec()
+        if (PHP_OS_FAMILY !== 'Windows') {
+            foreach (['/usr/bin/gs', '/usr/local/bin/gs'] as $path) {
+                if (@is_executable($path)) {
+                    return $path;
+                }
+            }
+        }
+
+        if (!function_exists('shell_exec')) {
+            return null;
         }
 
         $candidates = PHP_OS_FAMILY === 'Windows'
@@ -145,6 +164,10 @@ class PdfCompressionService
      */
     private function runGhostscript(string $gsBinary, string $input, string $output): bool
     {
+        if (!function_exists('exec')) {
+            return false;
+        }
+
         try {
             $cmd = sprintf(
                 '%s -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH ' .
