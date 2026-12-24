@@ -21,8 +21,8 @@ class CryptoKeyService
 
     public function __construct()
     {
-        if (!extension_loaded('sodium')) {
-            throw new RuntimeException('Ekstensi PHP sodium wajib aktif untuk kriptografi Ed25519.');
+        if (!function_exists('sodium_crypto_sign_keypair')) {
+            throw new RuntimeException('Fungsi Ed25519 (ext-sodium atau paragonie/sodium_compat) wajib tersedia.');
         }
 
         $this->loadOrGenerateKeys();
