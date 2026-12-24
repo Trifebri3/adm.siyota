@@ -119,8 +119,7 @@ class LetterBuilderController extends Controller
         AppSetting::advanceLetterNumber($usedSeq);
 
         if ($request->input('submit_mode') === 'download') {
-            $safeName = Str::slug($payload['perihal']) . '.pdf';
-            return response()->download($generated['full_path'], $safeName);
+            return response()->download($generated['full_path'], $doc->buildCleanFileName());
         }
 
         return redirect()->route('pdf.editor', $doc->id)

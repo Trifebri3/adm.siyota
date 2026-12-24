@@ -155,4 +155,50 @@ class Document extends Model
     {
         return $this->encryption()->exists();
     }
+
+    /**
+     * Membangun nama file PDF yang rapi & aman: <<no surat>> - <<perihal>> - <<penerima>>.pdf
+     */
+    public function buildCleanFileName(?string $prefix = null, ?string $suffix = null): string
+    {
+        $parts = [];
+
+        if (!empty($this->letter_number)) {
+            $parts[] = str_replace(['/', '\\'], '-', trim((string) $this->letter_number));
+        }
+
+        if (!empty($this->title)) {
+            $parts[] = trim((string) $this->title);
+        }
+
+        if (!empty($this->recipient)) {
+            $firstLineRecipient = trim(preg_replace('/\s+/', ' ', (string) $this->recipient));
+            if ($firstLineRecipient !== '') {
+                $parts[] = $firstLineRecipient;
+            }
+        }
+
+        $joined = implode(' - ', array_filter($parts));
+        if ($joined === '') {
+            $joined = 'Dokumen_YOTA_' . $this->id;
+        }
+
+        // Bersihkan karakter ilegal untuk nama file Windows & Linux
+        $clean = preg_replace('/[\\\\\/:\*\?"<>\|]+/', '-', $joined);
+        $clean = preg_replace('/\s+/', ' ', (string) $clean);
+        $clean = trim((string) $clean, " .-_");
+
+        if (mb_strlen($clean) > 135) {
+            $clean = rtrim(mb_substr($clean, 0, 135), " .-_");
+        }
+
+        $name = ($prefix ? $prefix . '_' : '') . $clean . ($suffix ? '_' . $suffix : '');
+        return $name . '.pdf';
+    }
+
+    public function getDownloadFileNameAttribute(): string
+    {
+        $prefix = $this->status === 'ultra_secret' ? 'ULTRA_SECRET' : null;
+        return $this->buildCleanFileName($prefix);
+    }
 }

@@ -196,7 +196,7 @@ class PdfSignatureService
                 }
             }
 
-            $fileName = 'signed_' . $document->id . '_' . time() . '.pdf';
+            $fileName = $document->buildCleanFileName(null, $document->id . '_' . time());
             $outputPath = 'documents/signed/' . $fileName;
             $fullPath = storage_path('app/public/' . $outputPath);
 
@@ -296,7 +296,7 @@ class PdfSignatureService
             $pdf->useTemplate($templateId, 0, 0, $size['width'], $size['height'], true);
         }
 
-        $finalName = 'ULTRA_SECRET_' . $document->id . '_' . time() . '.pdf';
+        $finalName = $document->buildCleanFileName('ULTRA_SECRET', $document->id . '_' . time());
         $finalPath = 'documents/final/' . $finalName;
         $fullPath = storage_path('app/public/' . $finalPath);
 
