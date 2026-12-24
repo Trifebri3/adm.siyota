@@ -296,7 +296,7 @@ class PdfSignatureService
             $pdf->useTemplate($templateId, 0, 0, $size['width'], $size['height'], true);
         }
 
-        $finalName = $document->buildCleanFileName('ULTRA_SECRET', $document->id . '_' . time());
+        $finalName = $document->buildCleanFileName(null, $document->id . '_' . time());
         $finalPath = 'documents/final/' . $finalName;
         $fullPath = storage_path('app/public/' . $finalPath);
 

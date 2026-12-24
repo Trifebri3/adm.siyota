@@ -198,7 +198,6 @@ class Document extends Model
 
     public function getDownloadFileNameAttribute(): string
     {
-        $prefix = $this->status === 'ultra_secret' ? 'ULTRA_SECRET' : null;
-        return $this->buildCleanFileName($prefix);
+        return $this->buildCleanFileName();
     }
 }
