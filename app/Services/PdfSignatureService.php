@@ -450,36 +450,22 @@ class PdfSignatureService
         $logoPath = public_path('logo-yota.png');
         $pngBinary = $this->eternalQr->generateQrPng(
             $eternal['qr_content'],
-            600,
+            720,
             file_exists($logoPath) ? $logoPath : null,
-            'Q'
+            'H'
         );
 
         $tempQr = $tempDir . DIRECTORY_SEPARATOR . 'qr_' . $signature->signature_uuid . '.png';
         file_put_contents($tempQr, $pngBinary);
         $tempFilesToClean[] = $tempQr;
 
-        // Tempel QR Code Abadi
+        // Tempel QR Code Abadi secara bersih & elegan tanpa teks tambahan di bawahnya
         $pdf->Image($tempQr, $posX, $posY, $qrSize, $qrSize, 'PNG');
-
-        // Micro-caption unik di bawah QR (jika masih muat di dalam halaman)
-        $captionY = $posY + $qrSize + 0.6;
-        if ($captionY + 3.0 < $pageHeight - 8.0) {
-            $shortId = $eternal['payload']['id'] ?? strtoupper(substr($signature->signature_uuid, 0, 8));
-            $labelText = $signature->signer_label
-                ? mb_substr($signature->signer_label, 0, 22)
-                : mb_substr($signature->official->name ?? 'YOTA E-SIGN', 0, 22);
-
-            $pdf->SetFont('Courier', 'B', 5.2);
-            $pdf->SetTextColor(30, 41, 59);
-            $pdf->SetXY(max(2, $posX - 6), $captionY);
-            $pdf->Cell($qrSize + 12, 2.5, 'E-SIGN #' . substr($shortId, 0, 10) . ' | ' . $labelText, 0, 0, 'C');
-        }
     }
 
     /**
-     * Menempelkan Cryptographic Page-Lock Stamp + Micro-QR pada halaman sebelumnya (multi-halaman).
-     * Mengunci setiap halaman secara kriptografis ke halaman berikutnya hingga TTD akhir.
+     * Menempelkan Pengaman Halaman elegan di bagian bawah halaman sebelumnya (multi-halaman).
+     * Mengunci setiap halaman secara matematis ke halaman berikutnya hingga TTD akhir.
      */
     private function stampPageLockSeal(
         Fpdi $pdf,
@@ -492,62 +478,31 @@ class PdfSignatureService
         string $tempDir,
         array &$tempFilesToClean
     ): void {
-        $bandHeight = 9.5;
-        $bandY = $pageHeight - $bandHeight;
-        $marginX = 8.0;
+        $marginX = 14.0;
+        $pillH = 5.2;
+        $pillY = $pageHeight - 6.8;
+        $pillW = $pageWidth - ($marginX * 2);
 
-        // Garis tipis pemisah elegan di margin paling bawah
-        $pdf->SetDrawColor(16, 185, 129); // Emerald-500
-        $pdf->SetLineWidth(0.25);
-        $pdf->Line($marginX, $bandY, $pageWidth - $marginX, $bandY);
+        // Latar putih bersih agar teks pengaman terbaca elegan di atas border surat
+        $pdf->SetFillColor(255, 255, 255);
+        $pdf->SetDrawColor(203, 213, 225);
+        $pdf->SetLineWidth(0.2);
+        $pdf->Rect($marginX, $pillY, $pillW, $pillH, 'DF');
 
-        // Micro-QR Page Lock di pojok kanan bawah
-        $microSize = 7.8;
-        $microX = $pageWidth - $marginX - $microSize;
-        $microY = $bandY + 0.9;
-
-        $microPayload = $this->eternalQr->buildPageLockQrPayload(
-            $document,
-            $pageChainEntry,
-            $chainRootHash,
-            $totalPages
-        );
-
-        $microPng = $this->eternalQr->generateQrPng($microPayload, 220, null, 'M');
-        $tempMicro = $tempDir . DIRECTORY_SEPARATOR . 'pl_' . $document->id . '_p' . $pageChainEntry['page'] . '.png';
-        file_put_contents($tempMicro, $microPng);
-        $tempFilesToClean[] = $tempMicro;
-
-        $pdf->Image($tempMicro, $microX, $microY, $microSize, $microSize, 'PNG');
-
-        // Teks Kunci Halaman Kriptografi (2 baris crisp, aman di area margin bawah)
-        $textWidth = $microX - $marginX - 2.0;
-
-        $pdf->SetFont('Courier', 'B', 6.2);
-        $pdf->SetTextColor(6, 95, 70); // Emerald-800
-        $pdf->SetXY($marginX, $bandY + 1.2);
-        $line1 = sprintf(
-            'CRYPTO PAGE LOCK [%d/%d] | KEY: %s | ED25519 SEALED',
+        $pdf->SetFont('Helvetica', '', 6.3);
+        $pdf->SetTextColor(51, 65, 85);
+        $pdf->SetXY($marginX + 2, $pillY + 0.9);
+        $label = sprintf(
+            'Pengaman Halaman %d dari %d  |  Kode Kunci: %s  |  Dokumen Resmi Terverifikasi Yota Adiwidya Center',
             $pageChainEntry['page'],
             $totalPages,
             $pageChainEntry['lock_key']
         );
-        $pdf->Cell($textWidth, 3.0, $line1, 0, 0, 'L');
-
-        $pdf->SetFont('Courier', '', 5.4);
-        $pdf->SetTextColor(100, 116, 139); // Slate-500
-        $pdf->SetXY($marginX, $bandY + 4.5);
-        $line2 = sprintf(
-            'CHAIN: %s | PREV: %s | ROOT: %s | YOTA ADIWIDYA CENTER',
-            strtoupper(substr($pageChainEntry['chain_hash'], 0, 16)),
-            strtoupper(substr($pageChainEntry['prev_chain_hash'], 0, 12)),
-            strtoupper(substr($chainRootHash, 0, 16))
-        );
-        $pdf->Cell($textWidth, 2.8, $line2, 0, 0, 'L');
+        $pdf->Cell($pillW - 4, 3.4, $label, 0, 0, 'C');
     }
 
     /**
-     * Footer Kriptografi Master untuk halaman tanda tangan akhir.
+     * Footer Pengesahan resmi yang bersih & elegan untuk halaman tanda tangan.
      */
     private function stampMasterFooter(
         Fpdi $pdf,
@@ -558,16 +513,25 @@ class PdfSignatureService
         float $pageWidth,
         float $pageHeight
     ): void {
-        $pdf->SetFont('Courier', '', 5.8);
-        $pdf->SetTextColor(100, 116, 139);
-        $pdf->SetXY(8, $pageHeight - 6.5);
+        $marginX = 14.0;
+        $pillH = 5.2;
+        $pillY = $pageHeight - 6.8;
+        $pillW = $pageWidth - ($marginX * 2);
+
+        $pdf->SetFillColor(255, 255, 255);
+        $pdf->SetDrawColor(203, 213, 225);
+        $pdf->SetLineWidth(0.2);
+        $pdf->Rect($marginX, $pillY, $pillW, $pillH, 'DF');
+
+        $pdf->SetFont('Helvetica', '', 6.3);
+        $pdf->SetTextColor(51, 65, 85);
+        $pdf->SetXY($marginX + 2, $pillY + 0.9);
         $footer = sprintf(
-            'Digitally Signed (Ed25519 Eternal QR) by YOTA Adiwidya Center | HAL %d/%d | ROOT: %s | PK: %s',
+            'Ditandatangani Secara Elektronik oleh Yota Adiwidya Center  |  Halaman %d/%d  |  Kode Dokumen: %s',
             $pageNo,
             $totalPages,
-            strtoupper(substr($chainRootHash, 0, 16)),
-            $pkFingerprint
+            strtoupper(substr($chainRootHash, 0, 12))
         );
-        $pdf->Cell($pageWidth - 16, 3.5, $footer, 0, 0, 'C');
+        $pdf->Cell($pillW - 4, 3.4, $footer, 0, 0, 'C');
     }
 }

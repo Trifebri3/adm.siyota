@@ -170,7 +170,7 @@ test('Eternal QR generates valid local PNG and verifies offline with tamper dete
     $verified = $eternalQr->verifyEternalToken($built['qr_content'], $crypto->getPublicKeyBase64Url());
     expect($verified['valid'])->toBeTrue();
     expect($verified['payload']['pg'])->toBe('3/3');
-    expect($verified['payload']['doc'])->toContain('Surat Keputusan');
+    expect($verified['payload']['Penandatangan'])->toContain('Tri Febriansyah');
 
     // 2. Modifikasi 1 karakter pada payload -> harus TIDAK VALID
     $tampered = substr($built['eternal_token'], 0, 15) . 'X' . substr($built['eternal_token'], 16);

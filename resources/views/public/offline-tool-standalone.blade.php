@@ -61,7 +61,7 @@ async function verifyOffline() {
         if (parts.length !== 3) throw new Error('Format token QR Abadi tidak valid.');
 
         const [prefix, payloadB64, sigB64] = parts;
-        if (prefix !== 'YOTA1' && prefix !== 'YOTA1-PL') throw new Error('Protokol tidak dikenali: ' + prefix);
+        if (prefix !== 'Y2' && prefix !== 'YOTA1' && prefix !== 'YOTA1-PL') throw new Error('Format kode QR tidak dikenali: ' + prefix);
 
         const pubBytes = b64urlToBytes(YOTA_PUBLIC_KEY_B64URL);
         const sigBytes = b64urlToBytes(sigB64);
@@ -71,7 +71,20 @@ async function verifyOffline() {
         const valid = await crypto.subtle.verify('Ed25519', key, sigBytes, msgBytes);
 
         const payloadText = new TextDecoder().decode(b64urlToBytes(payloadB64));
-        const payloadObj = JSON.parse(payloadText);
+        let payloadObj;
+        if (prefix === 'Y2') {
+            const f = payloadText.split('|');
+            payloadObj = {
+                id_tanda_tangan: f[0] || '-',
+                penandatangan: f[1] || '-',
+                halaman: f[2] || '-',
+                waktu_sah_utc: f[3] ? new Date(Number(f[3]) * 1000).toISOString() : '-',
+                kode_integritas: f[4] || '-',
+                id_kunci_resmi: f[5] || '-'
+            };
+        } else {
+            payloadObj = JSON.parse(payloadText);
+        }
 
         if (valid) {
             out.className = 'res ok';

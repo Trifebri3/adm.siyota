@@ -57,20 +57,53 @@ class PublicVerificationController extends Controller
     }
 
     /**
-     * Halaman Verifikasi QR Abadi secara Offline / Cryptographic-Only (tanpa cek DB).
+     * Pusat Verifikasi Publik: mendukung Verifikasi via Upload File PDF langsung
+     * MAUPUN Verifikasi Kode QR Abadi secara Offline.
      */
     public function offlineVerifier(Request $request, EternalQrService $eternalQr, CryptoKeyService $crypto)
     {
         $result = null;
+        $fileResult = null;
         $rawInput = $request->input('qr_token', '');
 
-        if ($request->isMethod('post') && !empty(trim((string) $rawInput))) {
-            $customPubKey = $request->filled('public_key') ? trim((string) $request->input('public_key')) : null;
-            $result = $eternalQr->verifyEternalToken($rawInput, $customPubKey);
+        if ($request->isMethod('post')) {
+            if ($request->hasFile('pdf_file')) {
+                $request->validate([
+                    'pdf_file' => ['required', 'file', 'mimes:pdf', 'max:20480'],
+                ]);
+
+                $uploadedHash = hash_file('sha256', $request->file('pdf_file')->getRealPath());
+
+                $matchedDoc = Document::with(['official', 'signatures.official', 'encryption'])
+                    ->where('hash_final', $uploadedHash)
+                    ->orWhere('checksum', $uploadedHash)
+                    ->orWhereHas('encryption', fn ($q) => $q->where('sealed_hash', $uploadedHash)->orWhere('original_hash', $uploadedHash))
+                    ->first();
+
+                if ($matchedDoc) {
+                    $fileResult = [
+                        'valid'    => true,
+                        'document' => $matchedDoc,
+                        'hash'     => strtoupper($uploadedHash),
+                        'reason'   => 'Dokumen PDF 100% ASLI, terdaftar resmi di sistem Yota Adiwidya Center, dan belum pernah dimodifikasi.',
+                    ];
+                } else {
+                    $fileResult = [
+                        'valid'    => false,
+                        'document' => null,
+                        'hash'     => strtoupper($uploadedHash),
+                        'reason'   => 'Dokumen tidak ditemukan dalam arsip resmi atau isi dokumen telah mengalami perubahan/modifikasi.',
+                    ];
+                }
+            } elseif (!empty(trim((string) $rawInput))) {
+                $customPubKey = $request->filled('public_key') ? trim((string) $request->input('public_key')) : null;
+                $result = $eternalQr->verifyEternalToken($rawInput, $customPubKey);
+            }
         }
 
         return view('public.verify-offline', [
             'result'               => $result,
+            'fileResult'           => $fileResult,
             'rawInput'             => $rawInput,
             'publicKeyBase64Url'   => $crypto->getPublicKeyBase64Url(),
             'publicKeyFingerprint' => $crypto->getPublicKeyFingerprint(),

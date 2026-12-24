@@ -80,7 +80,7 @@ class PdfSignController extends Controller
             $existingSignatures = [[
                 'official_id'       => $myOfficial?->id ?? $document->official_id,
                 'signed_by_user_id' => $user->id,
-                'signer_label'      => $myCollaborator?->signer_label ?: ($user->position ?: 'Penandatangan Utama'),
+                'signer_label'      => $myCollaborator?->signer_label ?: '',
                 'page_number'       => $pageCount,
                 'pos_x'             => min($lastPage['width'] - $defaultSize - 10, max(10, (float) ($document->pos_x ?? 140))),
                 'pos_y'             => min($lastPage['height'] - $defaultSize - 15, max(10, (float) ($document->pos_y ?? 200))),

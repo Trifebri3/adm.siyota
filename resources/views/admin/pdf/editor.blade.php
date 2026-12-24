@@ -727,8 +727,7 @@
 
                 @if($totalPages > 1 && $p['page'] < $totalPages)
                     <div class="page-lock-preview">
-                        <span>CRYPTO PAGE LOCK [{{ $p['page'] }}/{{ $totalPages }}] | KEY: YK-P{{ $p['page'] }}-XXXX-XXXX | ED25519</span>
-                        <div class="micro-qr-box">QR</div>
+                        <span>Pengaman Halaman {{ $p['page'] }} dari {{ $totalPages }} | Kode Kunci Otomatis | Dokumen Resmi Terverifikasi Yota Adiwidya Center</span>
                     </div>
                 @endif
             </div>
