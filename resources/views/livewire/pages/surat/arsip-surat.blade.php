@@ -1,10 +1,15 @@
 <?php
 use Livewire\Volt\Component;
 use App\Models\Document;
+use App\Models\User;
 use Livewire\WithPagination;
 
 new class extends Component {
     use WithPagination;
+
+    public string $search = '';
+    public string $statusFilter = '';
+    public string $creatorFilter = '';
 
     public function delete($id) {
         $doc = Document::findOrFail($id);
@@ -106,25 +111,76 @@ new class extends Component {
 
         @php
             $currentUser = auth()->user();
-            $visibleDocsQuery = App\Models\Document::visibleTo($currentUser);
-            $visibleDocs = (clone $visibleDocsQuery)->with(['official', 'creator', 'collaborators'])->latest()->get();
+            $allVisibleDocs = App\Models\Document::visibleTo($currentUser)->get();
+
+            $filteredQuery = App\Models\Document::visibleTo($currentUser)
+                ->with(['official', 'creator', 'collaborators', 'signatures.official']);
+
+            if ($this->search !== '') {
+                $q = trim($this->search);
+                $filteredQuery->where(function ($sub) use ($q) {
+                    $sub->where('title', 'like', "%{$q}%")
+                        ->orWhere('letter_number', 'like', "%{$q}%")
+                        ->orWhere('doc_type', 'like', "%{$q}%");
+                });
+            }
+
+            if ($this->statusFilter !== '') {
+                $filteredQuery->where('status', $this->statusFilter);
+            }
+
+            if ($currentUser->isAdmin() && $this->creatorFilter !== '') {
+                $filteredQuery->where('user_id', (int) $this->creatorFilter);
+            }
+
+            $visibleDocs = $filteredQuery->latest()->get();
+            $allCreators = $currentUser->isAdmin() ? User::orderBy('name')->get(['id', 'name', 'position']) : collect();
         @endphp
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div class="glass-card p-7 rounded-3xl">
                 <span class="text-slate-400 text-[10px] uppercase tracking-[0.2em] font-black">
-                    {{ $currentUser->isAdmin() ? 'Total Arsip Lembaga' : 'Dokumen Ruang Kerja Anda' }}
+                    {{ $currentUser->isAdmin() ? 'Total Arsip Seluruh Pengguna' : 'Dokumen Ruang Kerja Anda' }}
                 </span>
-                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $visibleDocs->count() }}</p>
+                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $allVisibleDocs->count() }}</p>
             </div>
             <div class="glass-card p-7 rounded-3xl border-l-4 border-l-emerald-500">
                 <span class="text-emerald-600 text-[10px] uppercase tracking-[0.2em] font-black">Terproteksi Tingkat Ultra Secret</span>
-                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $visibleDocs->where('status', 'ultra_secret')->count() }}</p>
+                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $allVisibleDocs->where('status', 'ultra_secret')->count() }}</p>
             </div>
             <div class="glass-card p-7 rounded-3xl border-l-4 border-l-amber-400">
                 <span class="text-amber-600 text-[10px] uppercase tracking-[0.2em] font-black">Menunggu Pengesahan</span>
-                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $visibleDocs->where('status', 'pending')->count() }}</p>
+                <p class="text-4xl font-black text-slate-900 mt-2 tracking-tighter">{{ $allVisibleDocs->where('status', 'pending')->count() }}</p>
             </div>
+        </div>
+
+        {{-- Bar Pencarian & Filter (Admin dapat memfilter berdasarkan Pembuat / Semua Pengguna) --}}
+        <div class="mb-6 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="{{ $currentUser->isAdmin() ? 'md:col-span-5' : 'md:col-span-8' }}">
+                <input type="text" wire:model.live.debounce.300ms="search"
+                       placeholder="Cari judul, nomor surat, atau jenis dokumen..."
+                       class="w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500">
+            </div>
+            <div class="{{ $currentUser->isAdmin() ? 'md:col-span-3' : 'md:col-span-4' }}">
+                <select wire:model.live="statusFilter"
+                        class="w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500">
+                    <option value="">Semua Status Pengamanan</option>
+                    <option value="pending">Menunggu Pengesahan</option>
+                    <option value="signed">Tersegel (Tahap 1)</option>
+                    <option value="ultra_secret">Ultra Secret (Tahap 2)</option>
+                </select>
+            </div>
+            @if($currentUser->isAdmin())
+                <div class="md:col-span-4">
+                    <select wire:model.live="creatorFilter"
+                            class="w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500">
+                        <option value="">Semua Pembuat Surat ({{ $allCreators->count() }} Pengguna)</option>
+                        @foreach($allCreators as $cr)
+                            <option value="{{ $cr->id }}">{{ $cr->name }}{{ $cr->position ? ' — ' . $cr->position : '' }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
         </div>
 
         <div class="glass-card rounded-3xl overflow-hidden border border-slate-200">
@@ -150,6 +206,12 @@ new class extends Component {
                                         <p class="text-sm font-black text-slate-900 tracking-tight">{{ $doc->title }}</p>
                                         <p class="text-[10px] text-slate-400 font-bold tracking-wider uppercase mt-1">
                                             {{ $doc->doc_type }}
+                                            @if($doc->letter_number)
+                                                • <span class="font-mono text-slate-600">{{ $doc->letter_number }}</span>
+                                            @endif
+                                            @if($currentUser->isAdmin() && $doc->creator)
+                                                • <span class="text-emerald-700">Pembuat: {{ $doc->creator->name }}{{ $doc->creator->position ? ' (' . $doc->creator->position . ')' : '' }}</span>
+                                            @endif
                                             @if(!$doc->isOwnedByOrAdmin($currentUser))
                                                 <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black">UNDANGAN TTD BERSAMA</span>
                                             @elseif($doc->collaborators->isNotEmpty())
@@ -160,8 +222,8 @@ new class extends Component {
                                 </div>
                             </td>
                             <td class="px-8 py-7">
-                                <p class="text-sm font-bold text-slate-700">{{ $doc->official->name }}</p>
-                                <p class="text-[9px] text-slate-400 font-black uppercase tracking-tighter">{{ $doc->official->position }}</p>
+                                <p class="text-sm font-bold text-slate-700">{{ $doc->official?->name ?? '-' }}</p>
+                                <p class="text-[9px] text-slate-400 font-black uppercase tracking-tighter">{{ $doc->official?->position ?? 'Pejabat Berwenang' }}</p>
                             </td>
                             <td class="px-8 py-7">
                                 @if($doc->status == 'ultra_secret')
