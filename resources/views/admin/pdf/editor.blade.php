@@ -736,7 +736,7 @@
 </div>
 
 <script>
-    const PDF_URL = @json(asset('storage/' . $document->original_file_path));
+    const PDF_URL = @json(route('pdf.source', $document->id));
     const PAGES = @json($pages);
     const OFFICIALS = @json($officials);
     const TOTAL_PAGES = {{ $totalPages }};

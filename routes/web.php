@@ -54,6 +54,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 // Protected Document Upload, Multi-Page PDF Editor, & Stage 2 Ultra Secret (Terisolasi per User)
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/pdf-editor/{id}', [PdfSignController::class, 'edit'])->name('pdf.editor');
+    Route::get('/pdf-editor/{id}/source', [PdfSignController::class, 'streamSource'])->name('pdf.source');
     Route::post('/pdf-sign/{id}', [PdfSignController::class, 'process'])->name('pdf.process');
     Route::post('/pdf-editor/{document}/collaborators', [PdfSignController::class, 'inviteCollaborator'])->name('pdf.collaborators.invite');
     Route::delete('/pdf-editor/{document}/collaborators/{collaborator}', [PdfSignController::class, 'removeCollaborator'])->name('pdf.collaborators.remove');

@@ -16,6 +16,24 @@ use setasign\Fpdi\Fpdi;
 
 class PdfSignController extends Controller
 {
+    /**
+     * Stream file PDF asli langsung untuk PDF.js Editor (aman, terautentikasi, bebas masalah symlink/CORS).
+     */
+    public function streamSource($id)
+    {
+        $document = Document::findOrFail($id);
+        abort_unless($document->canBeSignedBy(auth()->user()), 403);
+
+        $path = storage_path('app/public/' . $document->original_file_path);
+        abort_unless(file_exists($path), 404, 'File PDF tidak ditemukan.');
+
+        return response()->file($path, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="document-' . $document->id . '.pdf"',
+            'Cache-Control'       => 'private, max-age=300',
+        ]);
+    }
+
     public function edit($id)
     {
         $user = auth()->user();
