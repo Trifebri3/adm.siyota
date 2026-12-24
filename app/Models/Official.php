@@ -15,6 +15,15 @@ class Official extends Model
         'stamp_img'
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Official $official) {
+            if ($official->signature_img === null) {
+                $official->signature_img = '';
+            }
+        });
+    }
+
     /**
      * Relasi balik ke User
      */
