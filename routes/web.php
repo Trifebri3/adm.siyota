@@ -1,0 +1,86 @@
+<?php
+
+use App\Http\Controllers\Admin\PdfSignController;
+use App\Http\Controllers\Admin\SecurityDoubleCheckController;
+use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\InvitationAcceptController;
+use App\Http\Controllers\LetterBuilderController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicVerificationController;
+use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
+
+// --- PUBLIC ROUTES (Tanpa Login) ---
+Route::get('/', function () {
+    return view('auth.login');
+});
+
+// Route Aktivasi Undangan Email (Berlaku 1 Kali Klik)
+Route::get('/invite/{token}', [InvitationAcceptController::class, 'show'])->name('invitation.show');
+Route::post('/invite/{token}', [InvitationAcceptController::class, 'accept'])->name('invitation.accept');
+
+// Route Verifikasi QR Online + File Integrity
+Route::get('/verify/{token}', [PublicVerificationController::class, 'verify'])->name('verify');
+Route::post('/verify/file-check/{token}', [PublicVerificationController::class, 'checkFileIntegrity'])->name('verify.file-check');
+
+// Route Verifikasi QR Abadi (Offline Cryptographic Verifier & Public Key)
+Route::match(['get', 'post'], '/verify-offline', [PublicVerificationController::class, 'offlineVerifier'])->name('verify.offline');
+Route::get('/verify-public-key', [PublicVerificationController::class, 'publicKey'])->name('verify.public-key');
+Route::get('/verify-offline-tool', [PublicVerificationController::class, 'downloadOfflineVerifier'])->name('verify.offline-tool');
+
+// --- PROTECTED ROUTES (Harus Login & Akun Aktif) ---
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
+
+    // Dashboard Utama
+    Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Grouping Fitur Administrasi Surat (Terisolasi per User)
+    Route::prefix('surat')->group(function () {
+        Volt::route('/arsip', 'pages.surat.arsip-surat')->name('admin.arsip');
+
+        Route::middleware(['can:access-signature'])->group(function () {
+            Volt::route('/buat', 'pages.surat.buat-surat')->name('surat.buat');
+            Volt::route('/atur-posisi/{document}', 'pages.surat.atur-posisi')->name('surat.atur-posisi');
+        });
+    });
+
+    // Profile Management
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Protected Document Upload, Multi-Page PDF Editor, & Stage 2 Ultra Secret (Terisolasi per User)
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/pdf-editor/{id}', [PdfSignController::class, 'edit'])->name('pdf.editor');
+    Route::post('/pdf-sign/{id}', [PdfSignController::class, 'process'])->name('pdf.process');
+    Route::post('/pdf-editor/{document}/collaborators', [PdfSignController::class, 'inviteCollaborator'])->name('pdf.collaborators.invite');
+    Route::delete('/pdf-editor/{document}/collaborators/{collaborator}', [PdfSignController::class, 'removeCollaborator'])->name('pdf.collaborators.remove');
+
+    Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
+    Route::post('/documents/store', [DocumentController::class, 'store'])->name('documents.store');
+
+    // Pembuat Surat Resmi Otomatis (Word-like Editor + 30 Template + PDF A4 Resmi + Export CSV)
+    Route::get('/letters/create', [LetterBuilderController::class, 'create'])->name('letters.create');
+    Route::post('/letters/preview', [LetterBuilderController::class, 'preview'])->name('letters.preview');
+    Route::post('/letters/store', [LetterBuilderController::class, 'store'])->name('letters.store');
+    Route::get('/letters/export-csv', [LetterBuilderController::class, 'exportCsv'])->name('letters.export-csv');
+
+    // Halaman Upload Ulang untuk Double Check (Tahap 2 Ultra Secret)
+    Route::get('/verify-step-2/{document}', [SecurityDoubleCheckController::class, 'show'])->name('documents.double-check');
+    Route::post('/verify-step-2/{document}', [SecurityDoubleCheckController::class, 'verifyAndWatermark'])->name('documents.process-step-2');
+});
+
+// --- ADMIN PANEL (Manajemen User, Undangan Email 1x Klik, Penomoran Surat, & Status Akun) ---
+Route::middleware(['auth', 'active', 'can:manage-users'])->prefix('admin/users')->name('admin.users.')->group(function () {
+    Route::get('/', [UserManagementController::class, 'index'])->name('index');
+    Route::post('/letter-numbering', [UserManagementController::class, 'updateLetterNumbering'])->name('letter-numbering');
+    Route::post('/invite', [UserManagementController::class, 'invite'])->name('invite');
+    Route::patch('/{user}/toggle-status', [UserManagementController::class, 'toggleStatus'])->name('toggle-status');
+    Route::patch('/{user}/role-position', [UserManagementController::class, 'updateRolePosition'])->name('update-role');
+    Route::post('/invitations/{invitation}/resend', [UserManagementController::class, 'resendInvite'])->name('invitations.resend');
+    Route::delete('/invitations/{invitation}/revoke', [UserManagementController::class, 'revokeInvite'])->name('invitations.revoke');
+});
+
+require __DIR__.'/auth.php';
