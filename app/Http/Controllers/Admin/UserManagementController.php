@@ -81,11 +81,14 @@ class UserManagementController extends Controller
     public function invite(Request $request)
     {
         $request->validate([
-            'name'            => ['required', 'string', 'min:2', 'max:150'],
-            'email'           => ['required', 'email', 'max:190'],
-            'role'            => ['required', 'in:admin,otoritas,staff,pemohon'],
-            'position'        => ['required', 'string', 'max:120'],
-            'custom_position' => ['nullable', 'string', 'max:120'],
+            'name'             => ['required', 'string', 'min:2', 'max:150'],
+            'email'            => ['required', 'email', 'max:190'],
+            'role'             => ['required', 'in:admin,otoritas,staff,pemohon'],
+            'position'         => ['required', 'string', 'max:120'],
+            'custom_position'  => ['nullable', 'string', 'max:120'],
+            'duration_minutes' => ['nullable', 'integer', 'min:1', 'max:10080'],
+            'custom_minutes'   => ['nullable', 'integer', 'min:1', 'max:10080'],
+            'access_mode'      => ['nullable', 'in:single_click,duration_only'],
         ]);
 
         $email = strtolower(trim($request->email));
@@ -102,6 +105,13 @@ class UserManagementController extends Controller
             return back()->withInput()->with('error', 'Jabatan wajib diisi.');
         }
 
+        $durationMinutes = $request->filled('custom_minutes')
+            ? (int) $request->input('custom_minutes')
+            : (int) ($request->input('duration_minutes') ?: 60);
+        $durationMinutes = max(1, min(10080, $durationMinutes));
+
+        $singleClick = $request->input('access_mode', 'single_click') === 'single_click';
+
         // Batalkan undangan lama yang belum digunakan untuk email yang sama
         UserInvitation::where('email', $email)
             ->whereNull('used_at')
@@ -110,13 +120,15 @@ class UserManagementController extends Controller
 
         $rawToken = bin2hex(random_bytes(32));
         $invitation = UserInvitation::create([
-            'name'       => trim($request->name),
-            'email'      => $email,
-            'role'       => $request->role,
-            'position'   => $position,
-            'token_hash' => UserInvitation::hashToken($rawToken),
-            'invited_by' => $request->user()->id,
-            'expires_at' => now()->addHours(48),
+            'name'             => trim($request->name),
+            'email'            => $email,
+            'role'             => $request->role,
+            'position'         => $position,
+            'token_hash'       => UserInvitation::hashToken($rawToken),
+            'single_click'     => $singleClick,
+            'duration_minutes' => $durationMinutes,
+            'invited_by'       => $request->user()->id,
+            'expires_at'       => now()->addMinutes($durationMinutes),
         ]);
 
         $inviteUrl = route('invitation.show', $rawToken);
@@ -135,15 +147,17 @@ class UserManagementController extends Controller
             Log::warning('Gagal mengirim email undangan: ' . $e->getMessage());
         }
 
+        $modeDesc = ($singleClick ? '1x klik, ' : '') . 'aktif ' . $invitation->duration_label;
+
         if ($mailSent) {
             return back()
-                ->with('success', "Undangan 1x klik berhasil dikirim ke {$invitation->email} ({$invitation->position}).")
+                ->with('success', "Undangan ({$modeDesc}) berhasil dikirim ke {$invitation->email} ({$invitation->position}).")
                 ->with('last_invite_url', $inviteUrl)
                 ->with('last_invite_email', $invitation->email);
         }
 
         return back()
-            ->with('warning', "Undangan 1x klik berhasil dibuat, namun pengiriman email SMTP gagal ({$mailWarning}). Anda tetap dapat menyalin tautan 1x klik di bawah ini.")
+            ->with('warning', "Undangan ({$modeDesc}) berhasil dibuat, namun pengiriman email SMTP gagal ({$mailWarning}). Anda tetap dapat menyalin tautan di bawah ini.")
             ->with('last_invite_url', $inviteUrl)
             ->with('last_invite_email', $invitation->email);
     }
@@ -206,15 +220,18 @@ class UserManagementController extends Controller
 
         $invitation->update(['revoked_at' => now()]);
 
+        $durationMinutes = max(1, (int) ($invitation->duration_minutes ?: 60));
         $rawToken = bin2hex(random_bytes(32));
         $newInvite = UserInvitation::create([
-            'name'       => $invitation->name,
-            'email'      => $invitation->email,
-            'role'       => $invitation->role,
-            'position'   => $invitation->position,
-            'token_hash' => UserInvitation::hashToken($rawToken),
-            'invited_by' => $request->user()->id,
-            'expires_at' => now()->addHours(48),
+            'name'             => $invitation->name,
+            'email'            => $invitation->email,
+            'role'             => $invitation->role,
+            'position'         => $invitation->position,
+            'token_hash'       => UserInvitation::hashToken($rawToken),
+            'single_click'     => $invitation->single_click,
+            'duration_minutes' => $durationMinutes,
+            'invited_by'       => $request->user()->id,
+            'expires_at'       => now()->addMinutes($durationMinutes),
         ]);
 
         $inviteUrl = route('invitation.show', $rawToken);

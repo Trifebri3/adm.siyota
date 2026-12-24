@@ -41,8 +41,12 @@
                 </div>
 
                 <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:12px;color:#92400e;line-height:1.5;">
-                    <strong>⚠️ PENTING (KEAMANAN 1 KALI KLIK):</strong><br>
-                    Tautan undangan ini <strong>hanya berlaku 1 kali klik</strong> dan akan otomatis hangus setelah dibuka atau kedaluwarsa pada <strong>{{ $invitation->expires_at->format('d/m/Y H:i') }}</strong>. Jangan bagikan tautan ini kepada siapapun.
+                    <strong>KETENTUAN KEAMANAN TAUTAN:</strong><br>
+                    @if($invitation->single_click)
+                        Tautan undangan ini berlaku <strong>satu kali klik</strong> dan aktif selama <strong>{{ $invitation->duration_label }}</strong> (hingga <strong>{{ $invitation->expires_at->format('d/m/Y H:i') }}</strong>). Jangan bagikan tautan ini kepada pihak lain.
+                    @else
+                        Tautan undangan ini aktif selama <strong>{{ $invitation->duration_label }}</strong> (hingga <strong>{{ $invitation->expires_at->format('d/m/Y H:i') }}</strong>) dan akan otomatis tidak berlaku setelah akun diaktifkan.
+                    @endif
                 </div>
 
                 <p style="margin:20px 0 0;font-size:11px;color:#94a3b8;word-break:break-all;">

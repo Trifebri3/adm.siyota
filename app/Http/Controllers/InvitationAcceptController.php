@@ -46,23 +46,29 @@ class InvitationAcceptController extends Controller
             ], 410);
         }
 
-        // ATOMIC 1-TIME CLICK LOCK
-        $claimedFirstClick = UserInvitation::where('id', $invitation->id)
-            ->whereNull('clicked_at')
-            ->whereNull('used_at')
-            ->whereNull('revoked_at')
-            ->update(['clicked_at' => now()]);
+        if ($invitation->single_click) {
+            // MODE 1 KALI KLIK: Kunci secara atomik pada klik pertama
+            $claimedFirstClick = UserInvitation::where('id', $invitation->id)
+                ->whereNull('clicked_at')
+                ->whereNull('used_at')
+                ->whereNull('revoked_at')
+                ->update(['clicked_at' => now()]);
 
-        if ($claimedFirstClick === 1) {
-            // Simpan kunci sesi agar hanya browser yang pertama kali klik yang bisa menyelesaikan form password
-            $request->session()->put('active_invite_hash', $tokenHash);
-        } else {
-            // Sudah pernah diklik sebelumnya! Tolak jika bukan sesi yang sama
-            if ($request->session()->get('active_invite_hash') !== $tokenHash) {
-                return response()->view('auth.invitation-invalid', [
-                    'reason' => 'Tautan undangan ini hanya berlaku 1 kali klik dan sudah pernah dibuka sebelumnya. Hubungi Administrator untuk mengirim ulang undangan.',
-                ], 410);
+            if ($claimedFirstClick === 1) {
+                $request->session()->put('active_invite_hash', $tokenHash);
+            } else {
+                if ($request->session()->get('active_invite_hash') !== $tokenHash) {
+                    return response()->view('auth.invitation-invalid', [
+                        'reason' => 'Tautan undangan ini hanya berlaku satu kali klik dan telah dibuka sebelumnya. Silakan hubungi Administrator untuk mengirim ulang undangan.',
+                    ], 410);
+                }
             }
+        } else {
+            // MODE DURASI: Dapat dibuka berulang kali selama belum kedaluwarsa & belum digunakan
+            if (!$invitation->isClicked()) {
+                $invitation->update(['clicked_at' => now()]);
+            }
+            $request->session()->put('active_invite_hash', $tokenHash);
         }
 
         return view('auth.accept-invitation', [

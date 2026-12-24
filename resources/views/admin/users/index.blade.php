@@ -159,7 +159,7 @@
                     <span class="px-3 py-1 rounded-full bg-lime-400/15 text-lime-300 text-[10px] font-black uppercase tracking-wider">Tautan Satu Kali Klik</span>
                 </div>
 
-                <form action="{{ route('admin.users.invite') }}" method="POST" class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <form action="{{ route('admin.users.invite') }}" method="POST" class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
                     @csrf
                     <div>
                         <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Nama Lengkap</label>
@@ -194,6 +194,29 @@
                                 <option value="{{ $val }}" {{ old('role', 'otoritas') === $val ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Masa Aktif &amp; Mode Tautan</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <select name="duration_minutes" id="durationSelect" onchange="toggleCustomMinutes(this.value)"
+                                    class="rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold focus:border-lime-500 focus:ring-lime-500">
+                                <option value="15">15 Menit</option>
+                                <option value="30">30 Menit</option>
+                                <option value="60" selected>60 Menit</option>
+                                <option value="180">3 Jam</option>
+                                <option value="1440">24 Jam</option>
+                                <option value="2880">48 Jam</option>
+                                <option value="">Custom Menit</option>
+                            </select>
+                            <select name="access_mode" class="rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold focus:border-lime-500 focus:ring-lime-500">
+                                <option value="single_click">1x Klik</option>
+                                <option value="duration_only">Durasi Saja</option>
+                            </select>
+                        </div>
+                        <input type="number" name="custom_minutes" id="customMinutesInput" min="1" max="10080"
+                               placeholder="Durasi dalam menit (cth: 10)"
+                               class="mt-2 w-full rounded-xl border-slate-200 bg-white text-xs font-semibold hidden">
                     </div>
 
                     <div>
@@ -328,7 +351,8 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-slate-500">
-                                        {{ $inv->expires_at->format('d/m/Y H:i') }}
+                                        <div>{{ $inv->expires_at->format('d/m/Y H:i') }}</div>
+                                        <div class="text-[10px] text-slate-400 font-semibold">{{ $inv->duration_label }} • {{ $inv->single_click ? '1x Klik' : 'Durasi Saja' }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-right space-x-2">
                                         @if(!$inv->isUsed())
@@ -377,6 +401,18 @@
             }
         }
         toggleCustomPosition(document.getElementById('positionSelect').value);
+
+        function toggleCustomMinutes(val) {
+            const input = document.getElementById('customMinutesInput');
+            if (val === '') {
+                input.classList.remove('hidden');
+                input.required = true;
+            } else {
+                input.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+        }
 
         function copyInviteLink() {
             const el = document.getElementById('lastInviteUrlInput');

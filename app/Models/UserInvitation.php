@@ -13,6 +13,8 @@ class UserInvitation extends Model
         'role',
         'position',
         'token_hash',
+        'single_click',
+        'duration_minutes',
         'invited_by',
         'expires_at',
         'clicked_at',
@@ -21,10 +23,12 @@ class UserInvitation extends Model
     ];
 
     protected $casts = [
-        'expires_at' => 'datetime',
-        'clicked_at' => 'datetime',
-        'used_at'    => 'datetime',
-        'revoked_at' => 'datetime',
+        'single_click'     => 'boolean',
+        'duration_minutes' => 'integer',
+        'expires_at'       => 'datetime',
+        'clicked_at'       => 'datetime',
+        'used_at'          => 'datetime',
+        'revoked_at'       => 'datetime',
     ];
 
     public function inviter(): BelongsTo
@@ -64,9 +68,24 @@ class UserInvitation extends Model
             return 'Kedaluwarsa';
         }
         if ($this->isClicked()) {
-            return 'Sudah Diklik (Menunggu Password)';
+            return $this->single_click ? 'Sudah Diklik (Menunggu Aktivasi)' : 'Aktif Sesuai Durasi';
         }
-        return 'Menunggu Klik (1x Pakai)';
+        return $this->single_click ? 'Menunggu Klik (1x Pakai)' : 'Aktif Sesuai Durasi';
+    }
+
+    public function getDurationLabelAttribute(): string
+    {
+        $mins = (int) ($this->duration_minutes ?: 60);
+        if ($mins < 60) {
+            return "{$mins} Menit";
+        }
+        if ($mins % 1440 === 0) {
+            return ($mins / 1440) . ' Hari';
+        }
+        if ($mins % 60 === 0) {
+            return ($mins / 60) . ' Jam';
+        }
+        return "{$mins} Menit";
     }
 
     public static function hashToken(string $rawToken): string

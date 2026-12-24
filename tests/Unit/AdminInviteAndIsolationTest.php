@@ -45,6 +45,8 @@ beforeEach(function () {
         $table->string('role', 50)->default('otoritas');
         $table->string('position', 120);
         $table->string('token_hash', 64)->unique();
+        $table->boolean('single_click')->default(true);
+        $table->unsignedInteger('duration_minutes')->default(2880);
         $table->unsignedBigInteger('invited_by')->nullable();
         $table->timestamp('expires_at');
         $table->timestamp('clicked_at')->nullable();
@@ -431,4 +433,45 @@ test('Owner can invite registered user to co-sign same document while preserving
             }
         }
     }
+});
+
+test('Admin can set custom minute duration and duration-only mode for invitation link', function () {
+    Mail::fake();
+
+    $admin = User::create([
+        'name'              => 'Admin Durasi',
+        'email'             => 'admin-durasi@siyota.org',
+        'password'          => Hash::make('password123'),
+        'role'              => 'admin',
+        'position'          => 'Administrator',
+        'is_active'         => true,
+        'email_verified_at' => now(),
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.users.invite'), [
+        'name'           => 'Sari Melati',
+        'email'          => 'sari@siyota.org',
+        'role'           => 'staff',
+        'position'       => 'Project Officer',
+        'custom_minutes' => 15,
+        'access_mode'    => 'duration_only',
+    ])->assertSessionHas('success');
+
+    $inviteUrl = session('last_invite_url');
+    $inv = UserInvitation::where('email', 'sari@siyota.org')->first();
+    expect($inv->single_click)->toBeFalse();
+    expect($inv->duration_minutes)->toBe(15);
+    expect($inv->duration_label)->toBe('15 Menit');
+
+    auth()->logout();
+
+    // Mode duration_only: klik ke-1 dan klik ke-2 dari sesi lain tetap bisa dibuka selama belum kedaluwarsa
+    $this->get($inviteUrl)->assertOk();
+    $this->flushSession();
+    $this->get($inviteUrl)->assertOk();
+
+    // Setelah melewati batas durasi (kedaluwarsa) -> wajib ditolak 410 Gone
+    $inv->update(['expires_at' => now()->subMinute()]);
+    $this->flushSession();
+    $this->get($inviteUrl)->assertStatus(410);
 });
