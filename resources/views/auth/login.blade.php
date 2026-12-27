@@ -63,6 +63,17 @@
             <span id="loginBtnText">Masuk ke Sistem</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
         </button>
+
+        <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="mx-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">atau SSO Internal</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <a href="{{ route('adm.sso.redirect') }}"
+           class="w-full py-3 px-5 rounded-xl bg-[#144D29] hover:bg-[#0D381E] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Masuk dengan SIYOTA Access (Google YOTA ID)</span>
+        </a>
     </form>
 
     <script>

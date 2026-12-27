@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\PdfSignController;
 use App\Http\Controllers\Admin\SecurityDoubleCheckController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Auth\YotaCoreSsoController;
 use App\Http\Controllers\DocumentAttachmentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationAcceptController;
@@ -14,8 +15,23 @@ use Livewire\Volt\Volt;
 
 // --- PUBLIC ROUTES (Tanpa Login) ---
 Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    // Jika dibuka tanpa parameter ?local=1, arahkan ke SIYOTA Access agar tim cukup 1x login
+    if (! request()->boolean('local')) {
+        return redirect()->away(rtrim((string) env('SIYOTA_APP_ACCESS_URL', 'https://access.siyota.org'), '/').'/?next=adm');
+    }
+
     return view('auth.login');
 });
+
+// SIYOTA Internal Workspace SSO (Core OIDC + PKCE S256) & Internal Status API
+Route::get('/auth/yota/redirect', [YotaCoreSsoController::class, 'redirect'])->name('adm.sso.redirect');
+Route::get('/auth/yota/callback', [YotaCoreSsoController::class, 'callback'])->name('adm.sso.callback');
+Route::post('/auth/backchannel-logout', [YotaCoreSsoController::class, 'backchannelLogout'])->name('adm.sso.backchannel-logout');
+Route::get('/api/v1/internal/status', [YotaCoreSsoController::class, 'internalStatus'])->name('adm.internal.status');
 
 // Route Aktivasi Undangan Email (Berlaku 1 Kali Klik)
 Route::get('/invite/{token}', [InvitationAcceptController::class, 'show'])->name('invitation.show');
