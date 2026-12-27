@@ -57,47 +57,77 @@
 
         @if(isset($fileResult) && $fileResult !== null)
             @if($fileResult['valid'])
-                @php $doc = $fileResult['document']; @endphp
+                @php
+                    $doc = $fileResult['document'];
+                    $att = $fileResult['attachment'] ?? null;
+                @endphp
                 <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 space-y-4">
                     <div class="flex items-start gap-3">
                         <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </div>
                         <div>
-                            <div class="text-sm font-extrabold text-emerald-900">Dokumen Asli &amp; Terverifikasi</div>
+                            <div class="text-sm font-extrabold text-emerald-900">
+                                {{ $att ? 'Lampiran PDF Asli & Terverifikasi' : 'Dokumen Asli & Terverifikasi' }}
+                            </div>
                             <p class="text-xs text-emerald-700 mt-0.5">{{ $fileResult['reason'] }}</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white rounded-xl p-4 border border-emerald-100 text-xs">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Perihal / Judul</span>
-                            <span class="font-bold text-slate-900">{{ $doc->title }}</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Nomor Surat</span>
-                            <span class="font-mono font-bold text-slate-900">{{ $doc->letter_number ?: '-' }}</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Jenis Dokumen</span>
-                            <span class="font-semibold text-slate-700">{{ $doc->doc_type }} ({{ $doc->total_pages ?? 1 }} Halaman)</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Penandatangan</span>
-                            <span class="font-bold text-slate-900">
-                                @if($doc->signatures->isNotEmpty())
-                                    {{ $doc->signatures->map(fn($s) => $s->official?->name)->filter()->unique()->implode(', ') }}
-                                @else
-                                    {{ $doc->official?->name ?? '-' }}
-                                @endif
-                            </span>
-                        </div>
+                        @if($att)
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Judul Lampiran</span>
+                                <span class="font-bold text-slate-900">{{ $att->title }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Terhubung ke Surat</span>
+                                <span class="font-bold text-slate-900">{{ $doc?->title ?? '-' }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Nomor Surat Induk</span>
+                                <span class="font-mono font-bold text-slate-900">{{ $doc?->letter_number ?: '-' }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Halaman &amp; Ukuran</span>
+                                <span class="font-semibold text-slate-700">{{ $att->total_pages }} Hal ({{ \App\Models\DocumentAttachment::formatBytes($att->compressed_size_bytes) }})</span>
+                            </div>
+                        @else
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Perihal / Judul</span>
+                                <span class="font-bold text-slate-900">{{ $doc->title }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Nomor Surat</span>
+                                <span class="font-mono font-bold text-slate-900">{{ $doc->letter_number ?: '-' }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Jenis Dokumen</span>
+                                <span class="font-semibold text-slate-700">{{ $doc->doc_type }} ({{ $doc->total_pages ?? 1 }} Halaman)</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Penandatangan</span>
+                                <span class="font-bold text-slate-900">
+                                    @if($doc->signatures->isNotEmpty())
+                                        {{ $doc->signatures->map(fn($s) => $s->official?->name)->filter()->unique()->implode(', ') }}
+                                    @else
+                                        {{ $doc->official?->name ?? '-' }}
+                                    @endif
+                                </span>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="flex justify-end">
-                        <a href="{{ route('verify', $doc->verification_token) }}" class="text-xs font-extrabold text-emerald-700 hover:underline">
-                            Lihat Detail Sertifikat Lengkap →
-                        </a>
+                        @if($att)
+                            <a href="{{ route('verify.attachment', $att->verification_token) }}" class="text-xs font-extrabold text-emerald-700 hover:underline">
+                                Lihat Detail Sertifikat Lampiran →
+                            </a>
+                        @else
+                            <a href="{{ route('verify', $doc->verification_token) }}" class="text-xs font-extrabold text-emerald-700 hover:underline">
+                                Lihat Detail Sertifikat Lengkap →
+                            </a>
+                        @endif
                     </div>
                 </div>
             @else

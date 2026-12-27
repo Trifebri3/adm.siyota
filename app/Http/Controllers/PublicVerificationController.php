@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\DocumentAttachment;
 use App\Services\CryptoKeyService;
 use App\Services\EternalQrService;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ class PublicVerificationController extends Controller
 {
     public function verify($token, CryptoKeyService $crypto)
     {
-        $document = Document::with(['official', 'signatures.official', 'encryption'])
+        $document = Document::with(['official', 'signatures.official', 'encryption', 'attachments'])
             ->where('verification_token', $token)
             ->firstOrFail();
 
@@ -25,6 +26,50 @@ class PublicVerificationController extends Controller
             'publicKeyFingerprint',
             'publicKeyBase64Url'
         ));
+    }
+
+    /**
+     * Halaman Verifikasi Publik Kriptografi untuk Lampiran PDF.
+     */
+    public function verifyAttachment($token, CryptoKeyService $crypto)
+    {
+        $attachment = DocumentAttachment::with(['document.official', 'document.signatures.official', 'uploader'])
+            ->where('verification_token', $token)
+            ->firstOrFail();
+
+        $publicKeyFingerprint = $crypto->getPublicKeyFingerprint();
+        $publicKeyBase64Url = $crypto->getPublicKeyBase64Url();
+
+        // Verifikasi langsung tanda tangan Ed25519 master lampiran
+        $pageCount = is_array($attachment->page_lock_keys) && count($attachment->page_lock_keys) > 0
+            ? count($attachment->page_lock_keys)
+            : max(1, (int) $attachment->total_pages);
+
+        $masterMessage = "YOTA-DOC-ROOT|{$attachment->verification_token}|{$pageCount}|{$attachment->chain_root_hash}";
+        $signatureValid = $crypto->verify($masterMessage, $attachment->ed25519_signature);
+
+        return view('public.verify-attachment', compact(
+            'attachment',
+            'signatureValid',
+            'publicKeyFingerprint',
+            'publicKeyBase64Url'
+        ));
+    }
+
+    public function checkAttachmentFileIntegrity(Request $request, $token)
+    {
+        $request->validate([
+            'document_file' => 'required|mimes:pdf|max:20480',
+        ]);
+
+        $attachment = DocumentAttachment::where('verification_token', $token)->firstOrFail();
+        $uploadedFileHash = hash_file('sha256', $request->file('document_file')->getRealPath());
+
+        if (hash_equals($attachment->sealed_hash, $uploadedFileHash) || hash_equals($attachment->original_hash, $uploadedFileHash)) {
+            return back()->with('integrity_status', 'match');
+        }
+
+        return back()->with('integrity_status', 'mismatch');
     }
 
     public function checkFileIntegrity(Request $request, $token)
@@ -82,18 +127,38 @@ class PublicVerificationController extends Controller
 
                 if ($matchedDoc) {
                     $fileResult = [
-                        'valid'    => true,
-                        'document' => $matchedDoc,
-                        'hash'     => strtoupper($uploadedHash),
-                        'reason'   => 'Dokumen PDF 100% ASLI, terdaftar resmi di sistem Yota Adiwidya Center, dan belum pernah dimodifikasi.',
+                        'valid'      => true,
+                        'type'       => 'document',
+                        'document'   => $matchedDoc,
+                        'attachment' => null,
+                        'hash'       => strtoupper($uploadedHash),
+                        'reason'     => 'Dokumen PDF 100% ASLI, terdaftar resmi di sistem Yota Adiwidya Center, dan belum pernah dimodifikasi.',
                     ];
                 } else {
-                    $fileResult = [
-                        'valid'    => false,
-                        'document' => null,
-                        'hash'     => strtoupper($uploadedHash),
-                        'reason'   => 'Dokumen tidak ditemukan dalam arsip resmi atau isi dokumen telah mengalami perubahan/modifikasi.',
-                    ];
+                    $matchedAttachment = DocumentAttachment::with(['document.official', 'document.signatures.official'])
+                        ->where('sealed_hash', $uploadedHash)
+                        ->orWhere('original_hash', $uploadedHash)
+                        ->first();
+
+                    if ($matchedAttachment) {
+                        $fileResult = [
+                            'valid'      => true,
+                            'type'       => 'attachment',
+                            'document'   => $matchedAttachment->document,
+                            'attachment' => $matchedAttachment,
+                            'hash'       => strtoupper($uploadedHash),
+                            'reason'     => 'Lampiran PDF 100% ASLI, terverifikasi kriptografi Ed25519, dan terhubung resmi ke surat Yota Adiwidya Center.',
+                        ];
+                    } else {
+                        $fileResult = [
+                            'valid'      => false,
+                            'type'       => null,
+                            'document'   => null,
+                            'attachment' => null,
+                            'hash'       => strtoupper($uploadedHash),
+                            'reason'     => 'Dokumen tidak ditemukan dalam arsip resmi atau isi dokumen telah mengalami perubahan/modifikasi.',
+                        ];
+                    }
                 }
             } elseif (!empty(trim((string) $rawInput))) {
                 $customPubKey = $request->filled('public_key') ? trim((string) $request->input('public_key')) : null;

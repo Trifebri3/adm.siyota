@@ -138,6 +138,14 @@ class Document extends Model
     }
 
     /**
+     * Relasi ke semua lampiran PDF terverifikasi kriptografi yang terhubung ke surat ini.
+     */
+    public function attachments()
+    {
+        return $this->hasMany(DocumentAttachment::class)->latest();
+    }
+
+    /**
      * Persentase penghematan kompresi file (0-100).
      */
     public function getCompressionSavingsPercentAttribute(): ?float

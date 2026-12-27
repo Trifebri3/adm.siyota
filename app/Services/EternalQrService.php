@@ -76,6 +76,43 @@ class EternalQrService
     }
 
     /**
+     * Membangun payload QR Abadi (Y2 Ed25519) khusus untuk Lampiran PDF yang terhubung ke Surat.
+     */
+    public function buildAttachmentQrPayload(
+        Document $document,
+        string $attachmentToken,
+        string $chainRootHash,
+        int $totalPages,
+        ?\DateTimeInterface $sealedAt = null
+    ): array {
+        $sealedAt = $sealedAt ?? now();
+        $shortId = 'LMP' . strtoupper(substr(str_replace('-', '', $attachmentToken), 0, 9));
+        $docRef = trim((string) ($document->letter_number ?: $document->title));
+        $label = mb_substr('LAMPIRAN ' . $docRef, 0, 28);
+        $pg = $totalPages . ' Hal';
+        $ts = $sealedAt->getTimestamp();
+        $rh = strtoupper(substr($chainRootHash, 0, 16));
+        $pk = substr($this->crypto->getPublicKeyFingerprint(), 0, 8);
+
+        $compactString = implode('|', [$shortId, $label, $pg, $ts, $rh, $pk]);
+        $encodedPayload = CryptoKeyService::base64UrlEncode($compactString);
+        $signingInput = self::PROTOCOL_PREFIX . '.' . $encodedPayload;
+        $ed25519Sig = $this->crypto->sign($signingInput);
+
+        $eternalToken = $signingInput . '.' . $ed25519Sig;
+
+        $baseUrl = rtrim((string) config('app.url', 'https://adm.siyota.org'), '/');
+        $verifyUrl = $baseUrl . '/verify-lampiran/' . $attachmentToken;
+        $qrContent = $verifyUrl . '#' . $eternalToken;
+
+        return [
+            'qr_content'        => $qrContent,
+            'eternal_token'     => $eternalToken,
+            'ed25519_signature' => $ed25519Sig,
+        ];
+    }
+
+    /**
      * Verifikasi OFFLINE murni untuk QR Abadi (mendukung Y2 terbaru & YOTA1 lama).
      */
     public function verifyEternalToken(string $rawInput, ?string $publicKeyBase64Url = null): array

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\PdfSignController;
 use App\Http\Controllers\Admin\SecurityDoubleCheckController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\DocumentAttachmentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationAcceptController;
 use App\Http\Controllers\LetterBuilderController;
@@ -23,6 +24,10 @@ Route::post('/invite/{token}', [InvitationAcceptController::class, 'accept'])->n
 // Route Verifikasi QR Online + File Integrity
 Route::get('/verify/{token}', [PublicVerificationController::class, 'verify'])->name('verify');
 Route::post('/verify/file-check/{token}', [PublicVerificationController::class, 'checkFileIntegrity'])->name('verify.file-check');
+
+// Route Verifikasi Kriptografi Lampiran PDF
+Route::get('/verify-lampiran/{token}', [PublicVerificationController::class, 'verifyAttachment'])->name('verify.attachment');
+Route::post('/verify-lampiran/file-check/{token}', [PublicVerificationController::class, 'checkAttachmentFileIntegrity'])->name('verify.attachment.file-check');
 
 // Route Verifikasi QR Abadi (Offline Cryptographic Verifier & Public Key)
 Route::match(['get', 'post'], '/verify-offline', [PublicVerificationController::class, 'offlineVerifier'])->name('verify.offline');
@@ -61,6 +66,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
     Route::post('/documents/store', [DocumentController::class, 'store'])->name('documents.store');
+
+    // Menu Lampiran PDF (Terkoneksi ke Surat, Kompresi Otomatis & Verifikasi Kriptografi Ed25519)
+    Route::get('/lampiran', [DocumentAttachmentController::class, 'index'])->name('attachments.index');
+    Route::post('/lampiran', [DocumentAttachmentController::class, 'store'])->name('attachments.store');
+    Route::get('/lampiran/{attachment}/download', [DocumentAttachmentController::class, 'download'])->name('attachments.download');
+    Route::delete('/lampiran/{attachment}', [DocumentAttachmentController::class, 'destroy'])->name('attachments.destroy');
 
     // Pembuat Surat Resmi Otomatis (Word-like Editor + 30 Template + PDF A4 Resmi + Export CSV)
     Route::get('/letters/create', [LetterBuilderController::class, 'create'])->name('letters.create');

@@ -119,6 +119,34 @@
                 </div>
                 @endif
 
+                {{-- Daftar Lampiran Resmi Terverifikasi Kriptografi --}}
+                @if($document->attachments && $document->attachments->isNotEmpty())
+                <div class="bg-emerald-50/70 rounded-[1.8rem] p-5 border border-emerald-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">
+                            Lampiran Resmi Terverifikasi ({{ $document->attachments->count() }})
+                        </span>
+                        <span class="text-[9px] font-bold text-emerald-600 uppercase">PDF • Ed25519</span>
+                    </div>
+                    <div class="space-y-2">
+                        @foreach($document->attachments as $att)
+                            <a href="{{ route('verify.attachment', $att->verification_token) }}"
+                               class="block bg-white hover:bg-emerald-50 rounded-xl p-3 border border-emerald-100 transition">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $att->title }}</p>
+                                        <p class="text-[10px] text-slate-500">
+                                            {{ $att->total_pages }} Hal • {{ \App\Models\DocumentAttachment::formatBytes($att->compressed_size_bytes) }} • Kunci: <span class="font-mono">{{ strtoupper(substr($att->chain_root_hash, 0, 10)) }}…</span>
+                                        </p>
+                                    </div>
+                                    <span class="shrink-0 text-[10px] font-extrabold text-emerald-700">Verifikasi →</span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+
                 {{-- Cek Integritas File PDF --}}
                 <div class="pt-4 border-t border-slate-100">
                     <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 text-center">Verifikasi Integritas File PDF</h3>

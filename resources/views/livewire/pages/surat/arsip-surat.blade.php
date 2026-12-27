@@ -114,7 +114,8 @@ new class extends Component {
             $allVisibleDocs = App\Models\Document::visibleTo($currentUser)->get();
 
             $filteredQuery = App\Models\Document::visibleTo($currentUser)
-                ->with(['official', 'creator', 'collaborators', 'signatures.official']);
+                ->with(['official', 'creator', 'collaborators', 'signatures.official'])
+                ->withCount('attachments');
 
             if ($this->search !== '') {
                 $q = trim($this->search);
@@ -217,6 +218,12 @@ new class extends Component {
                                             @elseif($doc->collaborators->isNotEmpty())
                                                 <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-black">{{ $doc->collaborators->count() }} Kolaborator</span>
                                             @endif
+                                            @if(($doc->attachments_count ?? 0) > 0)
+                                                <a href="{{ route('attachments.index', ['document_id' => $doc->id]) }}"
+                                                   class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 text-[9px] font-black transition">
+                                                    📎 {{ $doc->attachments_count }} Lampiran
+                                                </a>
+                                            @endif
                                         </p>
                                     </div>
                                 </div>
@@ -243,6 +250,13 @@ new class extends Component {
                             </td>
                             <td class="px-8 py-7 text-right">
                                 <div class="flex items-center justify-end gap-2.5">
+                                    <a href="{{ route('attachments.index', ['document_id' => $doc->id]) }}"
+                                       title="Kelola / Tambah Lampiran PDF untuk surat ini"
+                                       class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                        <span>Lampiran{{ ($doc->attachments_count ?? 0) > 0 ? ' (' . $doc->attachments_count . ')' : '' }}</span>
+                                    </a>
+
                                     <a href="{{ route('pdf.editor', $doc->id) }}"
                                        class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-lime-400 text-white hover:text-black px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>

@@ -41,6 +41,11 @@
                         <span>Arsip Surat</span>
                     </a>
 
+                    <a href="{{ route('attachments.index') }}" class="{{ $navBase }} {{ request()->routeIs('attachments.*') ? $navActive : $navIdle }}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                        <span>Lampiran</span>
+                    </a>
+
                     @can('manage-users')
                         <a href="{{ route('admin.users.index') }}" class="{{ $navBase }} {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100' }}">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -125,6 +130,10 @@
 
             <x-responsive-nav-link :href="route('admin.arsip')" :active="request()->routeIs('admin.arsip')">
                 Arsip Surat
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('attachments.index')" :active="request()->routeIs('attachments.*')">
+                Lampiran Surat (PDF)
             </x-responsive-nav-link>
 
             @can('manage-users')
