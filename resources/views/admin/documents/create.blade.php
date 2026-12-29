@@ -4,8 +4,19 @@
 
             @if(session('error'))
                 <div class="mb-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-r-xl shadow-sm">
-                    <p class="font-bold">Proteksi Aktif!</p>
+                    <p class="font-bold">Perhatian</p>
                     <p class="text-sm">{{ session('error') }}</p>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-r-xl shadow-sm">
+                    <p class="font-bold text-sm mb-1">Periksa kembali data unggahan Anda:</p>
+                    <ul class="list-disc list-inside text-xs space-y-0.5 font-semibold">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
@@ -30,7 +41,7 @@
                             <select name="official_id" required class="w-full border-gray-100 bg-gray-50 rounded-2xl py-4 px-6">
                                 <option value="">Pilih Pejabat...</option>
                                 @foreach($officials as $of)
-                                    <option value="{{ $of->id }}">{{ $of->name }}</option>
+                                    <option value="{{ $of->id }}" @selected((int) old('official_id', $myOfficial?->id) === (int) $of->id)>{{ $of->name }}</option>
                                 @endforeach
                             </select>
                         </div>

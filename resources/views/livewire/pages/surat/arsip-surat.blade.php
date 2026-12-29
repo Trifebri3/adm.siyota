@@ -111,11 +111,15 @@ new class extends Component {
 
         @php
             $currentUser = auth()->user();
+            $hasAttachmentsTable = \Illuminate\Support\Facades\Schema::hasTable('document_attachments');
             $allVisibleDocs = App\Models\Document::visibleTo($currentUser)->get();
 
             $filteredQuery = App\Models\Document::visibleTo($currentUser)
-                ->with(['official', 'creator', 'collaborators', 'signatures.official'])
-                ->withCount('attachments');
+                ->with(['official', 'creator', 'collaborators', 'signatures.official']);
+
+            if ($hasAttachmentsTable) {
+                $filteredQuery->withCount('attachments');
+            }
 
             if ($this->search !== '') {
                 $q = trim($this->search);
@@ -221,7 +225,7 @@ new class extends Component {
                                             @if(($doc->attachments_count ?? 0) > 0)
                                                 <a href="{{ route('attachments.index', ['document_id' => $doc->id]) }}"
                                                    class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 text-[9px] font-black transition">
-                                                    📎 {{ $doc->attachments_count }} Lampiran
+                                                    {{ $doc->attachments_count }} Lampiran
                                                 </a>
                                             @endif
                                         </p>

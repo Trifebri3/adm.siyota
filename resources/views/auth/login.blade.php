@@ -2,6 +2,12 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if(!empty($adminPortal))
+        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#144D29]">
+            Portal Login Khusus Admin &amp; Staf Terdaftar — SIYOTA ADM
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="space-y-5" id="loginForm">
         @csrf
 

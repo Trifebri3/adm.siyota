@@ -52,6 +52,12 @@
                             <span>Panel Admin</span>
                         </a>
                     @endcan
+
+                    <a href="{{ config('yota.access_url', 'https://access.siyota.or.id') }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#144D29] bg-[#E8F3EB] hover:bg-[#144D29] hover:text-white transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        <span>SIYOTA Access</span>
+                    </a>
                 </div>
             </div>
 
@@ -141,6 +147,11 @@
                     Panel Admin (User &amp; Invite)
                 </x-responsive-nav-link>
             @endcan
+
+            <a href="{{ config('yota.access_url', 'https://access.siyota.or.id') }}" target="_blank" rel="noopener noreferrer"
+               class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-bold text-[#144D29] hover:bg-emerald-50 transition">
+                Portal SIYOTA Access
+            </a>
         </div>
 
         <div class="pt-3 pb-3 border-t border-slate-100 px-4">

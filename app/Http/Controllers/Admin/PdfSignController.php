@@ -47,19 +47,28 @@ class PdfSignController extends Controller
             return redirect()->route('admin.arsip')->with('error', 'File PDF asli tidak ditemukan di storage.');
         }
 
-        // Auto-detect dimensi asli SEMUA halaman
-        $pdf = new Fpdi();
-        $pageCount = $pdf->setSourceFile($path);
+        // Auto-detect dimensi asli SEMUA halaman (dengan fallback aman bila PDF 1.5+ terkompresi)
         $pages = [];
+        $pageCount = 1;
+        try {
+            $pdf = new Fpdi();
+            $pageCount = max(1, (int) $pdf->setSourceFile($path));
 
-        for ($p = 1; $p <= $pageCount; $p++) {
-            $tpl = $pdf->importPage($p);
-            $size = $pdf->getTemplateSize($tpl);
-            $pages[] = [
-                'page'   => $p,
-                'width'  => round((float) $size['width'], 2),
-                'height' => round((float) $size['height'], 2),
-            ];
+            for ($p = 1; $p <= $pageCount; $p++) {
+                $tpl = $pdf->importPage($p);
+                $size = $pdf->getTemplateSize($tpl);
+                $pages[] = [
+                    'page'   => $p,
+                    'width'  => round((float) $size['width'], 2),
+                    'height' => round((float) $size['height'], 2),
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::warning('FPDI page dimension fallback', ['document_id' => $document->id, 'error' => $e->getMessage()]);
+            $pageCount = max(1, (int) ($document->total_pages ?? 1));
+            for ($p = 1; $p <= $pageCount; $p++) {
+                $pages[] = ['page' => $p, 'width' => 210.0, 'height' => 297.0];
+            }
         }
 
         // Pastikan user yang sedang login punya profil Official jika ia adalah kolaborator

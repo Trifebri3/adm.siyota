@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\DocumentAttachment;
 use App\Services\PdfAttachmentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentAttachmentController extends Controller
@@ -20,6 +21,29 @@ class DocumentAttachmentController extends Controller
 
         $selectedDocumentId = $request->integer('document_id') ?: null;
         $search = trim((string) $request->input('q', ''));
+
+        if (! Schema::hasTable('document_attachments')) {
+            $attachments = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $totalAttachments = 0;
+            $connectedLettersCount = 0;
+            $totalOriginalBytes = 0;
+            $totalCompressedBytes = 0;
+            $totalSavedBytes = 0;
+            $totalSavedPercent = 0.0;
+
+            return view('admin.attachments.index', compact(
+                'documents',
+                'attachments',
+                'selectedDocumentId',
+                'search',
+                'totalAttachments',
+                'connectedLettersCount',
+                'totalOriginalBytes',
+                'totalCompressedBytes',
+                'totalSavedBytes',
+                'totalSavedPercent'
+            ))->with('error', 'Tabel lampiran belum dimigrasi di database server. Jalankan php artisan migrate --force di server adm.siyota.or.id.');
+        }
 
         $query = DocumentAttachment::visibleTo($user)
             ->with(['document:id,title,letter_number,doc_type,status,verification_token,user_id', 'uploader:id,name,position']);
@@ -78,7 +102,7 @@ class DocumentAttachmentController extends Controller
             'document_id' => ['required', 'integer', 'exists:documents,id'],
             'title'       => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'file'        => ['required', 'file', 'mimes:pdf', 'mimetypes:application/pdf,application/x-pdf', 'max:20480'],
+            'file'        => ['required', 'file', 'mimes:pdf', 'max:20480'],
         ], [
             'document_id.required' => 'Silakan pilih surat yang akan dihubungkan dengan lampiran ini.',
             'document_id.exists'   => 'Surat yang dipilih tidak ditemukan.',

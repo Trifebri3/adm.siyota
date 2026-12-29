@@ -2,6 +2,7 @@
 
 return [
     'core_api_url' => rtrim((string) env('YOTA_CORE_API_URL', 'https://core.siyota.or.id/api/v1'), '/'),
+    'access_url' => rtrim((string) env('SIYOTA_APP_ACCESS_URL', 'https://access.siyota.or.id'), '/'),
     'service_token' => (string) env('SIYOTA_INTERNAL_SERVICE_TOKEN', 'siyota_internal_service_token_2027'),
 
     'keycloak' => [

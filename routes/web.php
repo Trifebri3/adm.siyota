@@ -21,11 +21,22 @@ Route::get('/', function () {
 
     // Jika dibuka tanpa parameter ?local=1, arahkan ke SIYOTA Access agar tim cukup 1x login
     if (! request()->boolean('local')) {
-        return redirect()->away(rtrim((string) env('SIYOTA_APP_ACCESS_URL', 'https://access.siyota.or.id'), '/').'/?next=adm');
+        return redirect()->away(rtrim((string) config('yota.access_url', 'https://access.siyota.or.id'), '/').'/?next=adm');
     }
 
     return view('auth.login');
 });
+
+// Alamat Login Khusus Admin (akses langsung tanpa redirect ke SIYOTA Access)
+Route::get('/admin/login', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('auth.login', ['adminPortal' => true]);
+})->name('admin.login');
+
+Route::redirect('/masuk-admin', '/admin/login');
 
 // SIYOTA Internal Workspace SSO (Core OIDC + PKCE S256) & Internal Status API
 Route::get('/auth/yota/redirect', [YotaCoreSsoController::class, 'redirect'])->name('adm.sso.redirect');
