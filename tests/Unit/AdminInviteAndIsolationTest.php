@@ -139,7 +139,7 @@ test('Admin can send 1-time-click email invitation and invited user activates wi
 
     $admin = User::create([
         'name'              => 'Super Admin',
-        'email'             => 'admin@siyota.org',
+        'email'             => 'admin@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'admin',
         'position'          => 'Administrator',
@@ -149,7 +149,7 @@ test('Admin can send 1-time-click email invitation and invited user activates wi
 
     $response = $this->actingAs($admin)->post(route('admin.users.invite'), [
         'name'     => 'Rina Kusuma',
-        'email'    => 'rina@siyota.org',
+        'email'    => 'rina@siyota.or.id',
         'role'     => 'otoritas',
         'position' => 'Project Officer',
     ]);
@@ -160,7 +160,7 @@ test('Admin can send 1-time-click email invitation and invited user activates wi
 
     // Email undangan benar-benar terkirim
     Mail::assertSent(UserInvitationMail::class, function ($mail) {
-        return $mail->hasTo('rina@siyota.org')
+        return $mail->hasTo('rina@siyota.or.id')
             && $mail->invitation->position === 'Project Officer';
     });
 
@@ -190,7 +190,7 @@ test('Admin can send 1-time-click email invitation and invited user activates wi
 
     $acceptResp->assertRedirect(route('dashboard'));
 
-    $createdUser = User::where('email', 'rina@siyota.org')->first();
+    $createdUser = User::where('email', 'rina@siyota.or.id')->first();
     expect($createdUser)->not->toBeNull();
     expect($createdUser->position)->toBe('Project Officer');
     expect($createdUser->role)->toBe('otoritas');
@@ -209,7 +209,7 @@ test('Admin can send 1-time-click email invitation and invited user activates wi
 test('Admin can deactivate user account which immediately blocks login and active session', function () {
     $admin = User::create([
         'name'              => 'Admin',
-        'email'             => 'admin2@siyota.org',
+        'email'             => 'admin2@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'admin',
         'position'          => 'Admin',
@@ -219,7 +219,7 @@ test('Admin can deactivate user account which immediately blocks login and activ
 
     $staff = User::create([
         'name'              => 'Dedi Pratama',
-        'email'             => 'dedi@siyota.org',
+        'email'             => 'dedi@siyota.or.id',
         'password'          => Hash::make('staffpass123'),
         'role'              => 'staff',
         'position'          => 'Kepala Bidang',
@@ -241,7 +241,7 @@ test('Admin can deactivate user account which immediately blocks login and activ
 
     // Staff yang dinonaktifkan mencoba login ulang -> ditolak
     $this->post('/login', [
-        'email'    => 'dedi@siyota.org',
+        'email'    => 'dedi@siyota.or.id',
         'password' => 'staffpass123',
     ])->assertSessionHasErrors('email');
 });
@@ -249,7 +249,7 @@ test('Admin can deactivate user account which immediately blocks login and activ
 test('Users are strictly isolated from other users documents while Admin has full access', function () {
     $admin = User::create([
         'name'              => 'Admin',
-        'email'             => 'admin3@siyota.org',
+        'email'             => 'admin3@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'admin',
         'position'          => 'Direktur',
@@ -259,7 +259,7 @@ test('Users are strictly isolated from other users documents while Admin has ful
 
     $userA = User::create([
         'name'              => 'User A',
-        'email'             => 'a@siyota.org',
+        'email'             => 'a@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'otoritas',
         'position'          => 'Project Officer',
@@ -269,7 +269,7 @@ test('Users are strictly isolated from other users documents while Admin has ful
 
     $userB = User::create([
         'name'              => 'User B',
-        'email'             => 'b@siyota.org',
+        'email'             => 'b@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'otoritas',
         'position'          => 'Kepala Bidang',
@@ -319,7 +319,7 @@ test('Owner can invite registered user to co-sign same document while preserving
 
     $owner = User::create([
         'name'              => 'Andi Officer',
-        'email'             => 'andi@siyota.org',
+        'email'             => 'andi@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'otoritas',
         'position'          => 'Project Officer',
@@ -330,7 +330,7 @@ test('Owner can invite registered user to co-sign same document while preserving
 
     $coSigner = User::create([
         'name'              => 'Ibu Direktur',
-        'email'             => 'direktur@siyota.org',
+        'email'             => 'direktur@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'otoritas',
         'position'          => 'Direktur',
@@ -341,7 +341,7 @@ test('Owner can invite registered user to co-sign same document while preserving
 
     $outsider = User::create([
         'name'              => 'User Luar',
-        'email'             => 'luar@siyota.org',
+        'email'             => 'luar@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'staff',
         'position'          => 'Staff',
@@ -394,7 +394,7 @@ test('Owner can invite registered user to co-sign same document while preserving
             'signer_label' => 'Menyetujui - Direktur',
         ])->assertSessionHas('success');
 
-        Mail::assertSent(DocumentCoSignInviteMail::class, fn ($m) => $m->hasTo('direktur@siyota.org'));
+        Mail::assertSent(DocumentCoSignInviteMail::class, fn ($m) => $m->hasTo('direktur@siyota.or.id'));
 
         // 3. Outsider tetap diblokir (403) dan tidak melihat dokumen
         expect(Document::visibleTo($outsider)->count())->toBe(0);
@@ -440,7 +440,7 @@ test('Admin can set custom minute duration and duration-only mode for invitation
 
     $admin = User::create([
         'name'              => 'Admin Durasi',
-        'email'             => 'admin-durasi@siyota.org',
+        'email'             => 'admin-durasi@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'admin',
         'position'          => 'Administrator',
@@ -450,7 +450,7 @@ test('Admin can set custom minute duration and duration-only mode for invitation
 
     $this->actingAs($admin)->post(route('admin.users.invite'), [
         'name'           => 'Sari Melati',
-        'email'          => 'sari@siyota.org',
+        'email'          => 'sari@siyota.or.id',
         'role'           => 'staff',
         'position'       => 'Project Officer',
         'custom_minutes' => 15,
@@ -458,7 +458,7 @@ test('Admin can set custom minute duration and duration-only mode for invitation
     ])->assertSessionHas('success');
 
     $inviteUrl = session('last_invite_url');
-    $inv = UserInvitation::where('email', 'sari@siyota.org')->first();
+    $inv = UserInvitation::where('email', 'sari@siyota.or.id')->first();
     expect($inv->single_click)->toBeFalse();
     expect($inv->duration_minutes)->toBe(15);
     expect($inv->duration_label)->toBe('15 Menit');

@@ -169,7 +169,7 @@
 
                     <div>
                         <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Email Tujuan</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@siyota.org"
+                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@siyota.or.id"
                                class="w-full rounded-xl border-slate-200 bg-slate-50 text-sm font-semibold focus:border-lime-500 focus:ring-lime-500">
                     </div>
 

@@ -17,7 +17,7 @@
                     </svg>
                 </span>
                 <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                       placeholder="nama@siyota.org"
+                       placeholder="nama@siyota.or.id"
                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 transition outline-none">
             </div>
             <x-input-error :messages="$errors->get('email')" class="mt-2 text-xs font-semibold" />

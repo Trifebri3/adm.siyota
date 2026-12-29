@@ -17,7 +17,7 @@
     <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
 
         <div class="mb-8 transform transition hover:scale-105 duration-300">
-            <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}" alt="YOTA Logo" class="h-16 w-auto">
+            <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}" alt="YOTA Logo" class="h-16 w-auto">
         </div>
 
         <div class="max-w-lg w-full premium-card overflow-hidden">

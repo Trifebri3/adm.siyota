@@ -18,7 +18,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white rounded-3xl p-7 shadow-xl">
         <div class="flex items-center gap-3.5">
             <div class="bg-white p-2 rounded-2xl shrink-0">
-                <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}" alt="Logo YOTA" class="h-10 w-auto">
+                <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}" alt="Logo YOTA" class="h-10 w-auto">
             </div>
             <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-lime-400">YOTA ADIWIDYA CENTER</span>
@@ -155,7 +155,7 @@
         <form method="POST" action="{{ route('verify.offline') }}" class="space-y-4">
             @csrf
             <textarea name="qr_token" id="qr_token" rows="3" required
-                placeholder="Tempel tautan hasil pindai QR (https://adm.siyota.org/verify/...#Y2....)"
+                placeholder="Tempel tautan hasil pindai QR (https://adm.siyota.or.id/verify/...#Y2....)"
                 class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-mono text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none">{{ $rawInput }}</textarea>
 
             <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest transition">

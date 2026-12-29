@@ -17,7 +17,7 @@ use RuntimeException;
  * namun tetap membawa tanda tangan digital Ed25519 yang sah & dapat diverifikasi offline selamanya.
  *
  * Format QR:
- *   https://adm.siyota.org/verify/{token}#Y2.{base64url(compact_payload)}.{base64url(ed25519_sig)}
+ *   https://adm.siyota.or.id/verify/{token}#Y2.{base64url(compact_payload)}.{base64url(ed25519_sig)}
  */
 class EternalQrService
 {
@@ -54,7 +54,7 @@ class EternalQrService
 
         $eternalToken = $signingInput . '.' . $ed25519Sig;
 
-        $baseUrl = rtrim((string) config('app.url', 'https://adm.siyota.org'), '/');
+        $baseUrl = rtrim((string) config('app.url', 'https://adm.siyota.or.id'), '/');
         $verifyUrl = $baseUrl . '/verify/' . $document->verification_token;
         $qrContent = $verifyUrl . '#' . $eternalToken;
 
@@ -101,7 +101,7 @@ class EternalQrService
 
         $eternalToken = $signingInput . '.' . $ed25519Sig;
 
-        $baseUrl = rtrim((string) config('app.url', 'https://adm.siyota.org'), '/');
+        $baseUrl = rtrim((string) config('app.url', 'https://adm.siyota.or.id'), '/');
         $verifyUrl = $baseUrl . '/verify-lampiran/' . $attachmentToken;
         $qrContent = $verifyUrl . '#' . $eternalToken;
 

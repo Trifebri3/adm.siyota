@@ -7,7 +7,7 @@
 
         <title>Login | Yota Adiwidya Center — E-TTD Kriptografi</title>
 
-        <link rel="icon" type="image/png" href="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}">
+        <link rel="icon" type="image/png" href="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
                     <div class="relative z-10">
                         <a href="/" class="inline-flex items-center gap-3 group">
                             <div class="bg-white p-2 rounded-2xl shadow-lg transition group-hover:scale-105">
-                                <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}" alt="Logo Yota" class="h-10 w-auto">
+                                <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}" alt="Logo Yota" class="h-10 w-auto">
                             </div>
                             <div>
                                 <div class="text-sm font-extrabold tracking-wide text-white">YOTA ADIWIDYA CENTER</div>

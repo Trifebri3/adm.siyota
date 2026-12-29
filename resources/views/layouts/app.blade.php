@@ -7,7 +7,7 @@
 
         <title>Yota Adiwidya Center — Sistem Surat &amp; E-TTD Kriptografi</title>
 
-        <link rel="icon" type="image/png" href="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}">
+        <link rel="icon" type="image/png" href="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,7 @@
             <footer class="bg-slate-950 text-slate-400 border-t border-slate-800/80 mt-16">
                 <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}" alt="Logo Yota" class="h-8 w-auto opacity-90">
+                        <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}" alt="Logo Yota" class="h-8 w-auto opacity-90">
                         <div>
                             <div class="text-xs font-extrabold text-white tracking-wide">YOTA ADIWIDYA CENTER</div>
                             <div class="text-[10px] text-slate-500">Yayasan Yota Wujudkan Asa • Ed25519 Cryptographic Vault</div>

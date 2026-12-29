@@ -4,7 +4,7 @@
             <div class="flex items-center">
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 group">
-                        <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.org/image/logo.png' }}" class="block h-9 w-auto transition group-hover:scale-105" alt="Logo Yota" />
+                        <img src="{{ file_exists(public_path('logo-yota.png')) ? asset('logo-yota.png') : 'https://siyota.or.id/image/logo.png' }}" class="block h-9 w-auto transition group-hover:scale-105" alt="Logo Yota" />
                         <div class="hidden lg:block leading-tight">
                             <span class="block font-extrabold text-xs tracking-tight text-slate-900">YOTA CENTER</span>
                             <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-600">E-TTD Kriptografi</span>

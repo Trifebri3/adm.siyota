@@ -21,7 +21,7 @@ Route::get('/', function () {
 
     // Jika dibuka tanpa parameter ?local=1, arahkan ke SIYOTA Access agar tim cukup 1x login
     if (! request()->boolean('local')) {
-        return redirect()->away(rtrim((string) env('SIYOTA_APP_ACCESS_URL', 'https://access.siyota.org'), '/').'/?next=adm');
+        return redirect()->away(rtrim((string) env('SIYOTA_APP_ACCESS_URL', 'https://access.siyota.or.id'), '/').'/?next=adm');
     }
 
     return view('auth.login');

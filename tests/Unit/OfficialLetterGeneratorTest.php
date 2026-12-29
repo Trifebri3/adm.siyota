@@ -144,7 +144,7 @@ test('OfficialLetterPdfService sanitizes XSS and generates FPDI-compatible multi
 
     $user = User::create([
         'name'              => 'Tri Febriansah',
-        'email'             => 'tri@siyota.org',
+        'email'             => 'tri@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'otoritas',
         'position'          => 'Direktur Eksekutif',
@@ -220,7 +220,7 @@ test('OfficialLetterPdfService sanitizes XSS and generates FPDI-compatible multi
 test('Admin can set custom starting letter number and export outgoing letters recap as CSV', function () {
     $admin = User::create([
         'name'              => 'Admin YOTA',
-        'email'             => 'admin-csv@siyota.org',
+        'email'             => 'admin-csv@siyota.or.id',
         'password'          => Hash::make('password123'),
         'role'              => 'admin',
         'position'          => 'Administrator',
