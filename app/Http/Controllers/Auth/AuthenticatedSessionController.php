@@ -39,10 +39,13 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
+        $recallerCookie = Auth::guard('web')->getRecallerName();
+
         return redirect()->route('admin.login')
+            ->withCookie(cookie()->forget($recallerCookie))
+            ->withCookie(cookie()->forget(config('session.cookie')))
             ->with('status', 'Anda berhasil keluar dari SIYOTA ADM.');
     }
 }
