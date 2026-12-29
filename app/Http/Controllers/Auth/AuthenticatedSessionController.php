@@ -42,6 +42,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('admin.login')
+            ->with('status', 'Anda berhasil keluar dari SIYOTA ADM.');
     }
 }
