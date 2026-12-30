@@ -24,6 +24,17 @@
 
         <div class="min-h-screen flex flex-col">
 
+            {{-- Service Identity Strip (Pembeda Jelas Antar Layanan SIYOTA) --}}
+            <div class="bg-slate-950 text-white px-4 py-1.5 text-[11px]">
+                <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black tracking-wider text-[10px]">SIYOTA ADM</span>
+                        <span class="text-slate-300 font-medium">Sistem Persuratan Resmi &amp; E-TTD Kriptografi Ed25519</span>
+                    </div>
+                    <span class="hidden sm:inline font-mono text-amber-300 text-[10px]">adm.siyota.or.id</span>
+                </div>
+            </div>
+
             {{-- Sticky Top Navigation --}}
             <div class="sticky top-0 z-50 nav-glass border-b border-slate-200/70">
                 @include('layouts.navigation')
