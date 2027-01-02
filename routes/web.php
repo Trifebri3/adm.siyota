@@ -10,6 +10,7 @@ use App\Http\Controllers\InvitationAcceptController;
 use App\Http\Controllers\LetterBuilderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicVerificationController;
+use App\Http\Controllers\QrSignatureController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -55,6 +56,10 @@ Route::post('/verify/file-check/{token}', [PublicVerificationController::class, 
 // Route Verifikasi Kriptografi Lampiran PDF
 Route::get('/verify-lampiran/{token}', [PublicVerificationController::class, 'verifyAttachment'])->name('verify.attachment');
 Route::post('/verify-lampiran/file-check/{token}', [PublicVerificationController::class, 'checkAttachmentFileIntegrity'])->name('verify.attachment.file-check');
+
+// Route Verifikasi Stiker TTD QR (Tanpa Upload Dokumen & TTD Global Announcement)
+Route::get('/verify-stiker/{token}', [QrSignatureController::class, 'verify'])->name('verify.sticker');
+Route::post('/verify-stiker/{token}/unlock', [QrSignatureController::class, 'unlock'])->name('verify.sticker.unlock');
 
 // Route Verifikasi QR Abadi (Offline Cryptographic Verifier & Public Key)
 Route::match(['get', 'post'], '/verify-offline', [PublicVerificationController::class, 'offlineVerifier'])->name('verify.offline');
@@ -109,6 +114,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Halaman Upload Ulang untuk Double Check (Tahap 2 Ultra Secret)
     Route::get('/verify-step-2/{document}', [SecurityDoubleCheckController::class, 'show'])->name('documents.double-check');
     Route::post('/verify-step-2/{document}', [SecurityDoubleCheckController::class, 'verifyAndWatermark'])->name('documents.process-step-2');
+
+    // Pembuat Stiker TTD QR Downloadable (Dokumen Sekret & TTD Global Announcement)
+    Route::get('/ttd-qr', [QrSignatureController::class, 'index'])->name('qr-signatures.index');
+    Route::post('/ttd-qr', [QrSignatureController::class, 'store'])->name('qr-signatures.store');
+    Route::get('/ttd-qr/{qrSignature}/download-svg', [QrSignatureController::class, 'downloadSvg'])->name('qr-signatures.download-svg');
+    Route::patch('/ttd-qr/{qrSignature}/toggle', [QrSignatureController::class, 'toggleStatus'])->name('qr-signatures.toggle');
+    Route::delete('/ttd-qr/{qrSignature}', [QrSignatureController::class, 'destroy'])->name('qr-signatures.destroy');
 });
 
 // --- ADMIN PANEL (Manajemen User, Undangan Email 1x Klik, Penomoran Surat, & Status Akun) ---
